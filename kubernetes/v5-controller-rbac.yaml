@@ -10,6 +10,9 @@ metadata:
   name: v5-predictive-autoscaler
   namespace: default
 rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
   - apiGroups: ["apps"]
     resources: ["deployments"]
     verbs: ["get", "list", "watch"]

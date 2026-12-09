@@ -56,7 +56,15 @@ class PredictiveScalingPolicy:
             self.scale_up_events.popleft()
         return self.max_scale_up_pods - len(self.scale_up_events)
 
-    def decide(self, current_replicas, recommendations, now):
+    def decide(
+        self,
+        current_replicas,
+        recommendations,
+        now,
+        *,
+        scale_in_progress=False,
+        capacity_blocked=False,
+    ):
         if (
             isinstance(current_replicas, bool)
             or not isinstance(current_replicas, int)
@@ -69,6 +77,10 @@ class PredictiveScalingPolicy:
             raise ValueError("Decision timestamp must be finite.") from None
         if not math.isfinite(now):
             raise ValueError("Decision timestamp must be finite.")
+        if not isinstance(scale_in_progress, bool) or not isinstance(
+            capacity_blocked, bool
+        ):
+            raise ValueError("Capacity state flags must be booleans.")
 
         try:
             raw_30s = recommendations["30s"]
@@ -89,6 +101,13 @@ class PredictiveScalingPolicy:
             and self.min_replicas <= target_60s <= self.max_replicas
         ):
             raise ValueError("Predicted replicas are outside configured bounds.")
+
+        if capacity_blocked:
+            self.reset_observation()
+            return self._hold(
+                current_replicas,
+                "unschedulable pods; waiting for cluster capacity",
+            )
 
         if target_30s > current_replicas:
             self.downscale_started = None
@@ -127,6 +146,14 @@ class PredictiveScalingPolicy:
                 "sustained 60s forecast; prewarm one replica",
             )
 
+        if scale_in_progress:
+            self.downscale_started = None
+            self.early_signal_count = 0
+            return self._hold(
+                current_replicas,
+                "waiting for desired replicas to become available",
+            )
+
         self.early_signal_count = 0
         if target_30s < current_replicas and target_60s < current_replicas:
             if self.downscale_started is None:
@@ -146,7 +173,32 @@ class PredictiveScalingPolicy:
                     "both horizons remain below current capacity",
                 )
         self.downscale_started = None
+        if (
+            current_replicas == self.max_replicas
+            and max(target_30s, target_60s) == self.max_replicas
+        ):
+            return self._hold(current_replicas, "maximum replica bound reached")
         return self._hold(current_replicas, "no sustained scaling signal")
+
+    def decide_no_ready_replicas(self, desired_replicas):
+        if (
+            isinstance(desired_replicas, bool)
+            or not isinstance(desired_replicas, int)
+            or not 0 <= desired_replicas <= self.max_replicas
+        ):
+            raise ValueError("Desired replicas are outside configured bounds.")
+        self.reset_observation()
+        if desired_replicas < self.min_replicas:
+            return ScalingDecision(
+                "scale_up",
+                desired_replicas,
+                self.min_replicas,
+                "restore minimum replicas when none are ready",
+            )
+        return self._hold(
+            desired_replicas,
+            "no ready replicas; preserving desired replica count",
+        )
 
     def record_scale_action(self, decision, now):
         if decision.action not in {"scale_up", "scale_down"}:

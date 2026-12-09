@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from controller.predictive.scaling_policy import PredictiveScalingPolicy
@@ -20,11 +21,23 @@ class FakeCustomApi:
 
 
 class FakeAppsApi:
-    def __init__(self):
+    def __init__(self, deployment=None):
         self.patch = None
+        self.deployment = deployment
 
     def patch_namespaced_deployment_scale(self, **kwargs):
         self.patch = kwargs
+
+    def read_namespaced_deployment(self, **kwargs):
+        return self.deployment
+
+
+class FakeCoreApi:
+    def __init__(self, pods=()):
+        self.pods = pods
+
+    def list_namespaced_pod(self, **kwargs):
+        return SimpleNamespace(items=self.pods)
 
 
 class PredictiveScalingPolicyTests(unittest.TestCase):
@@ -67,6 +80,41 @@ class PredictiveScalingPolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             policy.decide(1, {"30s": 1, "60s": 6}, 0)
 
+    def test_zero_ready_recovery_restores_only_the_minimum(self):
+        policy = PredictiveScalingPolicy()
+        decision = policy.decide_no_ready_replicas(0)
+        self.assertEqual((decision.action, decision.desired_replicas), ("scale_up", 1))
+
+        stalled = policy.decide_no_ready_replicas(1)
+        self.assertEqual(stalled.action, "hold")
+        self.assertIn("preserving", stalled.reason)
+
+    def test_pending_and_unschedulable_replicas_block_unsafe_actions(self):
+        policy = PredictiveScalingPolicy()
+        pending = policy.decide(
+            3,
+            {"30s": 1, "60s": 1},
+            60,
+            scale_in_progress=True,
+        )
+        self.assertEqual(pending.action, "hold")
+        self.assertIn("become available", pending.reason)
+
+        unschedulable = policy.decide(
+            1,
+            {"30s": 5, "60s": 5},
+            65,
+            capacity_blocked=True,
+        )
+        self.assertEqual(unschedulable.action, "hold")
+        self.assertIn("cluster capacity", unschedulable.reason)
+
+    def test_reaching_maximum_replica_bound_is_reported(self):
+        policy = PredictiveScalingPolicy()
+        decision = policy.decide(5, {"30s": 5, "60s": 5}, 0)
+        self.assertEqual(decision.action, "hold")
+        self.assertIn("maximum replica", decision.reason)
+
 
 class KubernetesWriteSafetyTests(unittest.TestCase):
     def setUp(self):
@@ -102,6 +150,123 @@ class KubernetesWriteSafetyTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             self.telemetry.scale_deployment(6, 1, 5)
+
+    def test_request_metrics_allow_partial_scrape_availability(self):
+        self.telemetry.namespace = "default"
+        with patch.object(
+            self.telemetry,
+            "prometheus_query",
+            side_effect=[1.0, 0.5, 0.1, 0.2],
+        ) as query:
+            self.telemetry.get_request_metrics()
+
+        self.assertIn(
+            'max(up{job="predictive-autoscaler"})',
+            query.call_args_list[0].args[0],
+        )
+        self.assertIn("[1m]", query.call_args_list[1].args[0])
+
+
+class TelemetryRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        deployment = SimpleNamespace(
+            spec=SimpleNamespace(replicas=0),
+            status=SimpleNamespace(ready_replicas=0, available_replicas=0),
+        )
+        self.telemetry = object.__new__(TelemetryClient)
+        self.telemetry.apps_api = FakeAppsApi(deployment)
+        self.telemetry.core_api = FakeCoreApi()
+        self.telemetry.namespace = "default"
+        self.telemetry.deployment = "predictive-autoscaler-app"
+        self.telemetry.pod_selector = "app=predictive-autoscaler-app"
+
+    def test_zero_ready_replicas_still_produces_a_recovery_sample(self):
+        with (
+            patch.object(
+                self.telemetry,
+                "get_application_resources",
+                side_effect=AssertionError("resource metrics should be skipped"),
+            ),
+            patch.object(
+                self.telemetry,
+                "get_request_metrics",
+                side_effect=AssertionError("Prometheus should be skipped"),
+            ),
+        ):
+            sample = self.telemetry.collect()
+
+        self.assertFalse(sample["telemetry_available"])
+        self.assertEqual(sample["desired_replicas"], 0)
+        self.assertEqual(sample["ready_replicas"], 0)
+
+    def test_unschedulable_pods_are_reported(self):
+        condition = SimpleNamespace(
+            type="PodScheduled",
+            status="False",
+            reason="Unschedulable",
+        )
+        pod = SimpleNamespace(
+            metadata=SimpleNamespace(name="app-pending"),
+            status=SimpleNamespace(conditions=[condition]),
+        )
+        self.telemetry.core_api = FakeCoreApi([pod])
+        state = self.telemetry.get_deployment_state()
+        self.assertEqual(state["unschedulable_pods"], ["app-pending"])
+
+
+class RunnerRecoveryTests(unittest.TestCase):
+    def _run_controller_once(self, apply, desired_replicas):
+        from controller.predictive import runner
+
+        class FakeTelemetry:
+            namespace = "default"
+            deployment = "predictive-autoscaler-app"
+
+            def __init__(self, desired):
+                self.desired = desired
+                self.scaled_to = None
+
+            def ensure_v5_owns_scaling(self):
+                return None
+
+            def collect(self):
+                return {
+                    "telemetry_available": False,
+                    "desired_replicas": self.desired,
+                    "ready_replicas": 0,
+                    "available_replicas": 0,
+                    "unschedulable_pods": [],
+                }
+
+            def scale_deployment(self, replicas, minimum, maximum):
+                self.scaled_to = replicas
+
+        class FakeInference:
+            policy = {"replica_bounds": {"minimum": 1, "maximum": 5}}
+
+        telemetry = FakeTelemetry(desired_replicas)
+        with (
+            patch.object(runner, "TelemetryClient", return_value=telemetry),
+            patch.object(runner, "PredictiveInference", return_value=FakeInference()),
+        ):
+            record = runner.run(apply=apply, once=True)
+
+        return telemetry, record
+
+    def test_apply_mode_bootstraps_zero_desired_replicas(self):
+        telemetry, record = self._run_controller_once(apply=True, desired_replicas=0)
+        self.assertEqual(telemetry.scaled_to, 1)
+        self.assertEqual(record["telemetry_status"], "no_ready_replicas")
+
+    def test_apply_mode_holds_when_desired_replicas_are_already_present(self):
+        telemetry, record = self._run_controller_once(apply=True, desired_replicas=1)
+        self.assertIsNone(telemetry.scaled_to)
+        self.assertEqual(record["v5_decision"]["action"], "hold")
+
+    def test_shadow_mode_only_recommends_zero_replica_recovery(self):
+        telemetry, record = self._run_controller_once(apply=False, desired_replicas=0)
+        self.assertIsNone(telemetry.scaled_to)
+        self.assertEqual(record["v5_decision"]["to_replicas"], 1)
 
 
 class V5ModelEvaluationTests(unittest.TestCase):

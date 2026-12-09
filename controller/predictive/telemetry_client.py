@@ -118,10 +118,10 @@ class TelemetryClient:
 
     def get_request_metrics(self) -> dict[str, float | None]:
         scrape_up = self.prometheus_query(
-            'min(up{job="predictive-autoscaler"})'
+            'max(up{job="predictive-autoscaler"})'
         )
         if scrape_up is None or scrape_up < 1:
-            raise RuntimeError("Prometheus reports the application scrape as down.")
+            raise RuntimeError("No application Prometheus scrape is available.")
 
         rps = self.prometheus_query(
             'sum(rate(http_requests_total{endpoint="work"}[1m])) or vector(0)'
@@ -193,26 +193,46 @@ class TelemetryClient:
             "app_memory_mib": memory_mib,
         }
 
-    def get_ready_replicas(self) -> int:
-        deployment = self.apps_api.read_namespaced_deployment(
-            name=self.deployment,
-            namespace=self.namespace,
-        )
-
-        ready = deployment.status.ready_replicas
-        return int(ready or 0)
-
-    def get_desired_replicas(self) -> int:
+    def get_deployment_state(self) -> dict[str, Any]:
         deployment = self.apps_api.read_namespaced_deployment(
             name=self.deployment,
             namespace=self.namespace,
         )
         desired = deployment.spec.replicas
-        if desired is None or desired < 1:
+        if (
+            isinstance(desired, bool)
+            or not isinstance(desired, int)
+            or desired < 0
+        ):
             raise RuntimeError(
                 f"Deployment {self.deployment} has invalid desired replicas: {desired}"
             )
-        return int(desired)
+
+        status = deployment.status
+        ready = int(getattr(status, "ready_replicas", 0) or 0)
+        available = int(getattr(status, "available_replicas", 0) or 0)
+        pod_list = self.core_api.list_namespaced_pod(
+            namespace=self.namespace,
+            label_selector=self.pod_selector,
+        )
+        unschedulable_pods = []
+        for pod in pod_list.items:
+            pod_status = getattr(pod, "status", None)
+            for condition in getattr(pod_status, "conditions", None) or []:
+                if (
+                    condition.type == "PodScheduled"
+                    and condition.status == "False"
+                    and condition.reason == "Unschedulable"
+                ):
+                    unschedulable_pods.append(pod.metadata.name)
+                    break
+
+        return {
+            "desired_replicas": desired,
+            "ready_replicas": ready,
+            "available_replicas": available,
+            "unschedulable_pods": unschedulable_pods,
+        }
 
     def ensure_v5_owns_scaling(self) -> None:
         hpas = self.custom_api.list_namespaced_custom_object(
@@ -256,14 +276,21 @@ class TelemetryClient:
 
     def collect(self) -> dict[str, Any]:
         """Collect one timestamped telemetry sample."""
+        state = self.get_deployment_state()
+        if state["ready_replicas"] == 0:
+            return {
+                **state,
+                "telemetry_available": False,
+            }
+
         resources = self.get_application_resources()
         request_metrics = self.get_request_metrics()
-        ready_replicas = self.get_ready_replicas()
 
         sample = {
             **resources,
             **request_metrics,
-            "ready_replicas": ready_replicas,
+            **state,
+            "telemetry_available": True,
         }
 
         missing = [
@@ -276,8 +303,5 @@ class TelemetryClient:
                 "Telemetry incomplete. Missing metrics: "
                 + ", ".join(missing)
             )
-
-        if ready_replicas < 1:
-            raise RuntimeError("No ready application replicas.")
 
         return sample
