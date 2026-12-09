@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: v5-predictive-autoscaler
+  namespace: default
+  labels:
+    app: v5-predictive-autoscaler
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: v5-predictive-autoscaler
+  template:
+    metadata:
+      labels:
+        app: v5-predictive-autoscaler
+    spec:
+      serviceAccountName: v5-predictive-autoscaler
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: controller
+          image: predictive-autoscaler-controller:v5
+          imagePullPolicy: Never
+          command: ["python", "-m", "controller.predictive.runner"]
+          args: []
+          env:
+            - name: K8S_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: K8S_DEPLOYMENT
+              value: predictive-autoscaler-app
+            - name: K8S_POD_SELECTOR
+              value: app=predictive-autoscaler-app
+            - name: PROMETHEUS_URL
+              value: http://prometheus-service.default.svc.cluster.local:9090
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 768Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          terminationMessagePolicy: FallbackToLogsOnError
