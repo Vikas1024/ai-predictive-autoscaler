@@ -62,6 +62,54 @@ def run(apply=False, once=False):
             _wait_for_next_sample(sample_started)
             continue
 
+        observed = sample["desired_replicas"]
+        if (
+            observed_desired_replicas is None
+            or observed != observed_desired_replicas
+        ):
+            shadow_desired_replicas = observed
+        observed_desired_replicas = observed
+        current_replicas = observed if apply else shadow_desired_replicas
+
+        if not sample["telemetry_available"]:
+            buffer.clear()
+            scaler.reset_observation()
+            decision_time = time.monotonic()
+            decision = scaler.decide_no_ready_replicas(current_replicas)
+            record = {
+                "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+                "execution_mode": "apply" if apply else "shadow",
+                "namespace": telemetry.namespace,
+                "deployment": telemetry.deployment,
+                "telemetry_status": "no_ready_replicas",
+                "ready_replicas": 0,
+                "available_replicas": sample["available_replicas"],
+                "desired_replicas": observed,
+                "unschedulable_pods": sample["unschedulable_pods"],
+                "v5_decision": {
+                    "action": decision.action,
+                    "from_replicas": decision.current_replicas,
+                    "to_replicas": decision.desired_replicas,
+                    "reason": decision.reason,
+                },
+            }
+            if decision.action != "hold":
+                if apply:
+                    telemetry.scale_deployment(
+                        decision.desired_replicas,
+                        bounds["minimum"],
+                        bounds["maximum"],
+                    )
+                else:
+                    shadow_desired_replicas = decision.desired_replicas
+                scaler.record_scale_action(decision, decision_time)
+            logger.warning("%s", json.dumps(record, sort_keys=True))
+
+            if once:
+                return record
+            _wait_for_next_sample(sample_started)
+            continue
+
         try:
             buffer.add_sample(sample, timestamp=time.monotonic())
         except ValueError as exc:
@@ -76,28 +124,6 @@ def run(apply=False, once=False):
         if buffer.ready:
             features = buffer.build_features()
             forecast = inference.predict(features)
-            try:
-                observed = telemetry.get_desired_replicas()
-            except (ApiException, RuntimeError) as exc:
-                buffer.clear()
-                scaler.reset_observation()
-                if once:
-                    raise
-                logger.error("Unable to read desired replicas; retrying: %s", exc)
-                _wait_for_next_sample(sample_started)
-                continue
-
-            if apply:
-                current_replicas = observed
-            else:
-                if (
-                    observed_desired_replicas is None
-                    or observed != observed_desired_replicas
-                ):
-                    shadow_desired_replicas = observed
-                current_replicas = shadow_desired_replicas
-            observed_desired_replicas = observed
-
             recommendations = {
                 horizon: item["recommended_replicas"]
                 for horizon, item in forecast["recommendations"].items()
@@ -107,6 +133,11 @@ def run(apply=False, once=False):
                 current_replicas,
                 recommendations,
                 decision_time,
+                scale_in_progress=(
+                    apply
+                    and sample["available_replicas"] < observed
+                ),
+                capacity_blocked=bool(sample["unschedulable_pods"]),
             )
             record = {
                 "timestamp_utc": datetime.now(timezone.utc).isoformat(),
@@ -114,7 +145,9 @@ def run(apply=False, once=False):
                 "namespace": telemetry.namespace,
                 "deployment": telemetry.deployment,
                 "ready_replicas": features["ready_replicas"],
+                "available_replicas": sample["available_replicas"],
                 "observed_desired_replicas": observed,
+                "unschedulable_pods": sample["unschedulable_pods"],
                 "v5_decision": {
                     "action": decision.action,
                     "from_replicas": decision.current_replicas,

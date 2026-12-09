@@ -311,6 +311,10 @@ kubectl logs deployment/v5-predictive-autoscaler -f
 
 The manifest does not enable replica writes. V5 scale-up is bounded to at most two pods per 60 seconds; a 60s-only prewarm signal must persist for three controller samples. Scale-down requires both horizons to remain below the current replica count for 60 seconds and removes one replica at a time.
 
+If desired replicas are zero and none are ready, apply mode restores the configured minimum. If replicas are desired but none are ready, V5 preserves that count and reports the degraded state rather than attempting inference from missing metrics. During a rollout it will not scale down before replicas become available. Pods reported as unschedulable block further scale writes and are logged; V5 does not provision nodes or bypass quotas.
+
+The model's request-rate input remains on the one-minute window used during training. A shorter burst window is deferred until matching training data is collected and evaluated.
+
 To deliberately hand off scaling to V5, first confirm that no HPA targets the application Deployment, then edit the V5 Deployment manifest to add `args: ["--apply"]` and re-apply it. The controller checks for a conflicting HPA at startup and before every scale write. Do not enable apply mode until the existing HPA has been intentionally removed or retargeted.
 
 ## 10. Reproducibility and Research Integrity
