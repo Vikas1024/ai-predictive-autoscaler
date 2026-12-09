@@ -2,7 +2,7 @@
 
 A research prototype for evaluating machine-learning-based CPU workload prediction as a foundation for proactive Kubernetes auto-scaling.
 
-**Project status:** Experimental research and model evaluation. Predictive scaling is not yet implemented as a production-ready controller.
+**Project status:** Experimental research. The V5 predictive controller is implemented in shadow-by-default mode, but has not been validated as a production autoscaler.
 
 ## 1. Research Objective
 
@@ -13,7 +13,7 @@ The primary research comparison is between:
 - **Kubernetes Horizontal Pod Autoscaler (HPA):** Reactive scaling based on observed CPU utilization.
 - **Predictive scaling:** A proposed approach that uses machine-learning forecasts to anticipate resource demand.
 
-Both approaches must be evaluated independently under equivalent workload conditions. The HPA and a future predictive controller must never compete to manage the same Deployment simultaneously.
+Both approaches must be evaluated independently under equivalent workload conditions. The HPA and V5 must never compete to manage the same Deployment simultaneously.
 
 ## 2. Architecture
 
@@ -25,6 +25,7 @@ The experimental architecture consists of:
 4. **Prometheus:** Collects application telemetry.
 5. **Metrics collector:** Records CPU, memory, replica counts, request rate, and latency.
 6. **ML engine:** Builds time-series features, trains regression models, and evaluates prediction performance.
+7. **V5 controller:** Forecasts CPU demand at 30s and 60s horizons and produces bounded replica decisions. Scale writes are opt-in and blocked while an HPA targets the same Deployment.
 
 ### Technology Stack
 
@@ -41,7 +42,8 @@ The experimental architecture consists of:
 
 ```text
 application/       Flask application and Dockerfile
-kubernetes/        Application deployment, service and HPA
+controller/        V5 predictive controller and runtime image
+kubernetes/        Application deployment, service, HPA and V5 controller RBAC
 monitoring/        Prometheus configuration and deployment
 workloads/         Locust workload definitions
 experiments/       Experiment runner, metrics and collected results
@@ -263,7 +265,53 @@ The Random Forest model also failed to outperform persistence on held-out MAE.
 
 **Research conclusion:** Current evidence does not establish that the evaluated ML models provide sufficiently accurate CPU forecasts to justify their use in an autonomous predictive scaling controller.
 
-Model artifacts and evaluation reports are generated locally. The trained Joblib model is intentionally excluded from version control.
+Evaluation reports are retained as audit evidence. Trained Joblib model files are generated locally and intentionally excluded from version control.
+
+### V5 Predictive Controller
+
+V5 trains separate 30s and 60s CPU forecasts from the trial-separated multi-horizon dataset. It selects a model blend using grouped five-fold cross-validation on training trials, then reports results on four held-out trials. Replica targets are derived from a 60m CPU budget per replica (100m CPU request at 60% utilization), bounded to 1–5 replicas.
+
+The V4/V5 comparison below uses the same held-out trials and 60m-per-replica mapping. V4 values are from its ExtraTrees advisory replay; V5 values are from its selected model blend:
+
+| Horizon | V4 model / CPU MAE (mCPU) | V5 model / CPU MAE (mCPU) | Replica MAE (V4 -> V5) | Scale-up precision / recall (V4 -> V5) | Exact match (V4 -> V5) |
+|---|---|---|---:|---|---:|
+| 30s | ExtraTrees / 55.46 | Random Forest, 0.85 blend / 55.16 | 0.547 -> 0.453 | 81.6% / 97.7% -> 83.5% / 94.2% | 62.8% -> 60.8% |
+| 60s | ExtraTrees / 76.47 | ExtraTrees, 0.80 blend / 73.44 | 0.815 -> 0.689 | 88.8% / 100% -> 89.3% / 97.1% | 56.3% -> 52.6% |
+
+Against persistence, V5 replica MAE is 0.453 vs. 0.534 at 30s and 0.689 vs. 1.030 at 60s. This is a modest forecast/replica-error improvement, not a blanket win: V4 has higher scale-up recall and exact-match accuracy at both horizons, and V5 still overprovisions some samples. The metrics are sample-level recommendations; V5's live policy throttles and stabilization behavior are not simulated. These offline results from four held-out workload trials do not establish closed-loop, latency, cost, or production improvement.
+
+Train models and generate the report:
+
+```bash
+python ml-engine/train_predictive_controller_v5.py
+```
+
+The script refuses to overwrite an existing `v5_run_001`; remove only that generated run's model and report directories before intentionally regenerating it.
+Training generates the local model files required by the runtime image; they are not committed. Train before building the image.
+
+Run the controller locally in shadow mode (the default):
+
+```bash
+pip install -r controller/requirements.txt
+PROMETHEUS_URL=http://192.168.49.2:30090 \
+  python -m controller.predictive.runner --once
+```
+
+`--once` waits for four valid telemetry samples before producing a decision. A live Kubernetes context and the application/Prometheus endpoints must be available.
+
+Build and deploy the controller to the documented Minikube cluster in shadow mode:
+
+```bash
+docker build -f controller/Dockerfile -t predictive-autoscaler-controller:v5 .
+minikube image load predictive-autoscaler-controller:v5
+kubectl apply -f kubernetes/v5-controller-rbac.yaml
+kubectl apply -f kubernetes/v5-controller-deployment.yaml
+kubectl logs deployment/v5-predictive-autoscaler -f
+```
+
+The manifest does not enable replica writes. V5 scale-up is bounded to at most two pods per 60 seconds; a 60s-only prewarm signal must persist for three controller samples. Scale-down requires both horizons to remain below the current replica count for 60 seconds and removes one replica at a time.
+
+To deliberately hand off scaling to V5, first confirm that no HPA targets the application Deployment, then edit the V5 Deployment manifest to add `args: ["--apply"]` and re-apply it. The controller checks for a conflicting HPA at startup and before every scale write. Do not enable apply mode until the existing HPA has been intentionally removed or retargeted.
 
 ## 10. Reproducibility and Research Integrity
 
@@ -285,16 +333,18 @@ Current limitations:
 
 - ML prediction accuracy has not demonstrated an MAE advantage over persistence.
 - Only a limited set of workload profiles and experiment trials has been evaluated.
-- A production-ready predictive scaling controller has not been implemented.
+- The V5 controller is experimental and has not been validated in an active cluster; it runs in shadow mode by default.
 - Comparative HPA-versus-predictive scaling benchmarks remain future work.
+- Prometheus request-rate features use a one-minute rate window for consistency with training data, which can smooth short traffic spikes.
+- The offline scale-up metrics use CPU-derived replica targets and do not measure end-to-end latency, SLA violations, or resource cost.
 
 Planned research:
 
 1. Evaluate multiple forecast horizons.
 2. Improve model generalization across workload profiles.
 3. Establish a reliable predictive model against persistence.
-4. Implement a controlled predictive scaling controller.
-5. Compare HPA and predictive scaling under equivalent workloads.
+4. Validate V5 in shadow mode against live telemetry.
+5. Compare HPA and predictive scaling under equivalent workloads after a controlled ownership handoff.
 6. Evaluate latency, SLA violations, scaling reaction time, replica utilization and estimated resource cost.
 
 ---

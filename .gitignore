@@ -12,6 +12,8 @@ datasets/raw/*
 
 # Trained model artifacts
 models/*.joblib
+models/multi_horizon/run_*/
+models/multi_horizon/*_run_*/
 
 # Generated experiment logs and verbose Locust output
 experiments/results/**/locust.log

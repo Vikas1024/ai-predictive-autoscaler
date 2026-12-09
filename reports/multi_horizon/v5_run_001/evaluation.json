@@ -1,0 +1,1041 @@
+{
+  "version": "v5",
+  "dataset_manifest": "datasets/processed/multi_horizon_v4/multi_horizon_v4_manifest.json",
+  "train_trials": [
+    "burst_12_users",
+    "burst_16_users",
+    "constant_08_users",
+    "constant_16_users",
+    "ramp_down_08_users",
+    "ramp_down_12_users",
+    "ramp_up_08_users",
+    "ramp_up_12_users",
+    "ramp_up_16_users",
+    "spike_12_users",
+    "spike_16_users"
+  ],
+  "test_trials": [
+    "burst_08_users",
+    "constant_12_users",
+    "ramp_down_16_users",
+    "spike_08_users"
+  ],
+  "horizons": {
+    "30s": {
+      "selected_policy": {
+        "model": "RandomForest",
+        "model_weight": 0.85,
+        "training_oof_metrics": {
+          "replica_mae": 0.4920273348519362,
+          "exact_match_rate": 0.6355353075170843,
+          "underprovisioned_samples": 64,
+          "overprovisioned_samples": 96,
+          "samples": 439
+        }
+      },
+      "heldout": {
+        "v5_cpu_forecast": {
+          "mae_millicores": 55.16272327457328,
+          "rmse_millicores": 68.28672060893062,
+          "r2": 0.7972433636357744
+        },
+        "persistence_cpu_forecast": {
+          "mae_millicores": 53.736486486486484,
+          "rmse_millicores": 113.34129873969152,
+          "r2": 0.4414282928814276
+        },
+        "v5_replica_decisions": {
+          "replica_mae": 0.4527027027027027,
+          "exact_match_rate": 0.6081081081081081,
+          "underprovisioned_samples": 10,
+          "overprovisioned_samples": 48,
+          "samples": 148
+        },
+        "persistence_replica_decisions": {
+          "replica_mae": 0.5337837837837838,
+          "exact_match_rate": 0.75,
+          "underprovisioned_samples": 30,
+          "overprovisioned_samples": 7,
+          "samples": 148
+        },
+        "v5_scale_up_detection": {
+          "precision": 0.8350515463917526,
+          "recall": 0.9418604651162791,
+          "true_positive": 81,
+          "false_positive": 16,
+          "false_negative": 5,
+          "true_negative": 46
+        },
+        "persistence_scale_up_detection": {
+          "precision": 1.0,
+          "recall": 0.6511627906976745,
+          "true_positive": 56,
+          "false_positive": 0,
+          "false_negative": 30,
+          "true_negative": 62
+        }
+      },
+      "grouped_cv_candidates": [
+        {
+          "model": "Persistence",
+          "model_weight": 1.0,
+          "training_oof": {
+            "replica_mae": 0.6605922551252847,
+            "exact_match_rate": 0.7084282460136674,
+            "underprovisioned_samples": 103,
+            "overprovisioned_samples": 25,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.05,
+          "training_oof": {
+            "replica_mae": 0.6560364464692483,
+            "exact_match_rate": 0.6742596810933941,
+            "underprovisioned_samples": 102,
+            "overprovisioned_samples": 41,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.1,
+          "training_oof": {
+            "replica_mae": 0.662870159453303,
+            "exact_match_rate": 0.6651480637813212,
+            "underprovisioned_samples": 105,
+            "overprovisioned_samples": 42,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.15,
+          "training_oof": {
+            "replica_mae": 0.6765375854214123,
+            "exact_match_rate": 0.6469248291571754,
+            "underprovisioned_samples": 111,
+            "overprovisioned_samples": 44,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.2,
+          "training_oof": {
+            "replica_mae": 0.6309794988610479,
+            "exact_match_rate": 0.6560364464692483,
+            "underprovisioned_samples": 105,
+            "overprovisioned_samples": 46,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.25,
+          "training_oof": {
+            "replica_mae": 0.6378132118451025,
+            "exact_match_rate": 0.6400911161731208,
+            "underprovisioned_samples": 103,
+            "overprovisioned_samples": 55,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.3,
+          "training_oof": {
+            "replica_mae": 0.6241457858769932,
+            "exact_match_rate": 0.6195899772209568,
+            "underprovisioned_samples": 104,
+            "overprovisioned_samples": 63,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.35,
+          "training_oof": {
+            "replica_mae": 0.6013667425968109,
+            "exact_match_rate": 0.6127562642369021,
+            "underprovisioned_samples": 101,
+            "overprovisioned_samples": 69,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.4,
+          "training_oof": {
+            "replica_mae": 0.5968109339407744,
+            "exact_match_rate": 0.6036446469248291,
+            "underprovisioned_samples": 96,
+            "overprovisioned_samples": 78,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.45,
+          "training_oof": {
+            "replica_mae": 0.5831435079726651,
+            "exact_match_rate": 0.6013667425968109,
+            "underprovisioned_samples": 96,
+            "overprovisioned_samples": 79,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.5,
+          "training_oof": {
+            "replica_mae": 0.5763097949886105,
+            "exact_match_rate": 0.6127562642369021,
+            "underprovisioned_samples": 92,
+            "overprovisioned_samples": 78,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.55,
+          "training_oof": {
+            "replica_mae": 0.5489749430523918,
+            "exact_match_rate": 0.6150341685649203,
+            "underprovisioned_samples": 90,
+            "overprovisioned_samples": 79,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.6,
+          "training_oof": {
+            "replica_mae": 0.5421412300683371,
+            "exact_match_rate": 0.6104783599088838,
+            "underprovisioned_samples": 88,
+            "overprovisioned_samples": 83,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.65,
+          "training_oof": {
+            "replica_mae": 0.5284738041002278,
+            "exact_match_rate": 0.6150341685649203,
+            "underprovisioned_samples": 82,
+            "overprovisioned_samples": 87,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.7,
+          "training_oof": {
+            "replica_mae": 0.5125284738041003,
+            "exact_match_rate": 0.6287015945330297,
+            "underprovisioned_samples": 75,
+            "overprovisioned_samples": 88,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.75,
+          "training_oof": {
+            "replica_mae": 0.5170842824601367,
+            "exact_match_rate": 0.6241457858769932,
+            "underprovisioned_samples": 73,
+            "overprovisioned_samples": 92,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.8,
+          "training_oof": {
+            "replica_mae": 0.5011389521640092,
+            "exact_match_rate": 0.6264236902050114,
+            "underprovisioned_samples": 70,
+            "overprovisioned_samples": 94,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.85,
+          "training_oof": {
+            "replica_mae": 0.4920273348519362,
+            "exact_match_rate": 0.6355353075170843,
+            "underprovisioned_samples": 64,
+            "overprovisioned_samples": 96,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.9,
+          "training_oof": {
+            "replica_mae": 0.5170842824601367,
+            "exact_match_rate": 0.6355353075170843,
+            "underprovisioned_samples": 60,
+            "overprovisioned_samples": 100,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.95,
+          "training_oof": {
+            "replica_mae": 0.530751708428246,
+            "exact_match_rate": 0.6173120728929385,
+            "underprovisioned_samples": 58,
+            "overprovisioned_samples": 110,
+            "samples": 439
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 1.0,
+          "training_oof": {
+            "replica_mae": 0.5740318906605922,
+            "exact_match_rate": 0.5785876993166287,
+            "underprovisioned_samples": 61,
+            "overprovisioned_samples": 124,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.05,
+          "training_oof": {
+            "replica_mae": 0.6446469248291572,
+            "exact_match_rate": 0.6856492027334852,
+            "underprovisioned_samples": 103,
+            "overprovisioned_samples": 35,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.1,
+          "training_oof": {
+            "replica_mae": 0.662870159453303,
+            "exact_match_rate": 0.6651480637813212,
+            "underprovisioned_samples": 102,
+            "overprovisioned_samples": 45,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.15,
+          "training_oof": {
+            "replica_mae": 0.6651480637813212,
+            "exact_match_rate": 0.6605922551252847,
+            "underprovisioned_samples": 102,
+            "overprovisioned_samples": 47,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.2,
+          "training_oof": {
+            "replica_mae": 0.6514806378132119,
+            "exact_match_rate": 0.6537585421412301,
+            "underprovisioned_samples": 102,
+            "overprovisioned_samples": 50,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.25,
+          "training_oof": {
+            "replica_mae": 0.6332574031890661,
+            "exact_match_rate": 0.6560364464692483,
+            "underprovisioned_samples": 99,
+            "overprovisioned_samples": 52,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.3,
+          "training_oof": {
+            "replica_mae": 0.5968109339407744,
+            "exact_match_rate": 0.6560364464692483,
+            "underprovisioned_samples": 97,
+            "overprovisioned_samples": 54,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.35,
+          "training_oof": {
+            "replica_mae": 0.5763097949886105,
+            "exact_match_rate": 0.6514806378132119,
+            "underprovisioned_samples": 95,
+            "overprovisioned_samples": 58,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.4,
+          "training_oof": {
+            "replica_mae": 0.6036446469248291,
+            "exact_match_rate": 0.6082004555808656,
+            "underprovisioned_samples": 96,
+            "overprovisioned_samples": 76,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.45,
+          "training_oof": {
+            "replica_mae": 0.6150341685649203,
+            "exact_match_rate": 0.5854214123006833,
+            "underprovisioned_samples": 99,
+            "overprovisioned_samples": 83,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.5,
+          "training_oof": {
+            "replica_mae": 0.5968109339407744,
+            "exact_match_rate": 0.5876993166287016,
+            "underprovisioned_samples": 97,
+            "overprovisioned_samples": 84,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.55,
+          "training_oof": {
+            "replica_mae": 0.5671981776765376,
+            "exact_match_rate": 0.5854214123006833,
+            "underprovisioned_samples": 97,
+            "overprovisioned_samples": 85,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.6,
+          "training_oof": {
+            "replica_mae": 0.55125284738041,
+            "exact_match_rate": 0.5876993166287016,
+            "underprovisioned_samples": 96,
+            "overprovisioned_samples": 85,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.65,
+          "training_oof": {
+            "replica_mae": 0.530751708428246,
+            "exact_match_rate": 0.5945330296127562,
+            "underprovisioned_samples": 86,
+            "overprovisioned_samples": 92,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.7,
+          "training_oof": {
+            "replica_mae": 0.5375854214123007,
+            "exact_match_rate": 0.592255125284738,
+            "underprovisioned_samples": 83,
+            "overprovisioned_samples": 96,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.75,
+          "training_oof": {
+            "replica_mae": 0.5193621867881549,
+            "exact_match_rate": 0.6104783599088838,
+            "underprovisioned_samples": 74,
+            "overprovisioned_samples": 97,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.8,
+          "training_oof": {
+            "replica_mae": 0.5193621867881549,
+            "exact_match_rate": 0.6036446469248291,
+            "underprovisioned_samples": 74,
+            "overprovisioned_samples": 100,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.85,
+          "training_oof": {
+            "replica_mae": 0.5079726651480638,
+            "exact_match_rate": 0.5990888382687927,
+            "underprovisioned_samples": 76,
+            "overprovisioned_samples": 100,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.9,
+          "training_oof": {
+            "replica_mae": 0.5170842824601367,
+            "exact_match_rate": 0.5945330296127562,
+            "underprovisioned_samples": 76,
+            "overprovisioned_samples": 102,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.95,
+          "training_oof": {
+            "replica_mae": 0.5353075170842825,
+            "exact_match_rate": 0.5808656036446469,
+            "underprovisioned_samples": 75,
+            "overprovisioned_samples": 109,
+            "samples": 439
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 1.0,
+          "training_oof": {
+            "replica_mae": 0.5353075170842825,
+            "exact_match_rate": 0.5740318906605922,
+            "underprovisioned_samples": 77,
+            "overprovisioned_samples": 110,
+            "samples": 439
+          }
+        }
+      ]
+    },
+    "60s": {
+      "selected_policy": {
+        "model": "ExtraTrees",
+        "model_weight": 0.8,
+        "training_oof_metrics": {
+          "replica_mae": 0.6167979002624672,
+          "exact_match_rate": 0.5459317585301837,
+          "underprovisioned_samples": 93,
+          "overprovisioned_samples": 80,
+          "samples": 381
+        }
+      },
+      "heldout": {
+        "v5_cpu_forecast": {
+          "mae_millicores": 73.44152429479986,
+          "rmse_millicores": 87.26298856516789,
+          "r2": 0.6047822136707321
+        },
+        "persistence_cpu_forecast": {
+          "mae_millicores": 108.0962962962963,
+          "rmse_millicores": 156.45150710067983,
+          "r2": -0.2703863489493772
+        },
+        "v5_replica_decisions": {
+          "replica_mae": 0.6888888888888889,
+          "exact_match_rate": 0.5259259259259259,
+          "underprovisioned_samples": 7,
+          "overprovisioned_samples": 57,
+          "samples": 135
+        },
+        "persistence_replica_decisions": {
+          "replica_mae": 1.0296296296296297,
+          "exact_match_rate": 0.5037037037037037,
+          "underprovisioned_samples": 54,
+          "overprovisioned_samples": 13,
+          "samples": 135
+        },
+        "v5_scale_up_detection": {
+          "precision": 0.8928571428571429,
+          "recall": 0.970873786407767,
+          "true_positive": 100,
+          "false_positive": 12,
+          "false_negative": 3,
+          "true_negative": 20
+        },
+        "persistence_scale_up_detection": {
+          "precision": 1.0,
+          "recall": 0.5145631067961165,
+          "true_positive": 53,
+          "false_positive": 0,
+          "false_negative": 50,
+          "true_negative": 32
+        }
+      },
+      "grouped_cv_candidates": [
+        {
+          "model": "Persistence",
+          "model_weight": 1.0,
+          "training_oof": {
+            "replica_mae": 1.4461942257217848,
+            "exact_match_rate": 0.3648293963254593,
+            "underprovisioned_samples": 196,
+            "overprovisioned_samples": 46,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.05,
+          "training_oof": {
+            "replica_mae": 1.3595800524934383,
+            "exact_match_rate": 0.36220472440944884,
+            "underprovisioned_samples": 196,
+            "overprovisioned_samples": 47,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.1,
+          "training_oof": {
+            "replica_mae": 1.3438320209973753,
+            "exact_match_rate": 0.37270341207349084,
+            "underprovisioned_samples": 192,
+            "overprovisioned_samples": 47,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.15,
+          "training_oof": {
+            "replica_mae": 1.3070866141732282,
+            "exact_match_rate": 0.3805774278215223,
+            "underprovisioned_samples": 189,
+            "overprovisioned_samples": 47,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.2,
+          "training_oof": {
+            "replica_mae": 1.2440944881889764,
+            "exact_match_rate": 0.38320209973753283,
+            "underprovisioned_samples": 188,
+            "overprovisioned_samples": 47,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.25,
+          "training_oof": {
+            "replica_mae": 1.136482939632546,
+            "exact_match_rate": 0.3858267716535433,
+            "underprovisioned_samples": 184,
+            "overprovisioned_samples": 50,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.3,
+          "training_oof": {
+            "replica_mae": 1.068241469816273,
+            "exact_match_rate": 0.4041994750656168,
+            "underprovisioned_samples": 175,
+            "overprovisioned_samples": 52,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.35,
+          "training_oof": {
+            "replica_mae": 1.0288713910761156,
+            "exact_match_rate": 0.4068241469816273,
+            "underprovisioned_samples": 171,
+            "overprovisioned_samples": 55,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.4,
+          "training_oof": {
+            "replica_mae": 0.9553805774278216,
+            "exact_match_rate": 0.3989501312335958,
+            "underprovisioned_samples": 177,
+            "overprovisioned_samples": 52,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.45,
+          "training_oof": {
+            "replica_mae": 0.884514435695538,
+            "exact_match_rate": 0.4330708661417323,
+            "underprovisioned_samples": 162,
+            "overprovisioned_samples": 54,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.5,
+          "training_oof": {
+            "replica_mae": 0.8188976377952756,
+            "exact_match_rate": 0.4146981627296588,
+            "underprovisioned_samples": 157,
+            "overprovisioned_samples": 66,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.55,
+          "training_oof": {
+            "replica_mae": 0.8136482939632546,
+            "exact_match_rate": 0.3989501312335958,
+            "underprovisioned_samples": 161,
+            "overprovisioned_samples": 68,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.6,
+          "training_oof": {
+            "replica_mae": 0.7532808398950132,
+            "exact_match_rate": 0.43832020997375326,
+            "underprovisioned_samples": 146,
+            "overprovisioned_samples": 68,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.65,
+          "training_oof": {
+            "replica_mae": 0.7427821522309711,
+            "exact_match_rate": 0.4435695538057743,
+            "underprovisioned_samples": 139,
+            "overprovisioned_samples": 73,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.7,
+          "training_oof": {
+            "replica_mae": 0.7034120734908137,
+            "exact_match_rate": 0.4566929133858268,
+            "underprovisioned_samples": 132,
+            "overprovisioned_samples": 75,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.75,
+          "training_oof": {
+            "replica_mae": 0.6666666666666666,
+            "exact_match_rate": 0.4566929133858268,
+            "underprovisioned_samples": 127,
+            "overprovisioned_samples": 80,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.8,
+          "training_oof": {
+            "replica_mae": 0.6404199475065617,
+            "exact_match_rate": 0.47506561679790027,
+            "underprovisioned_samples": 116,
+            "overprovisioned_samples": 84,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.85,
+          "training_oof": {
+            "replica_mae": 0.6377952755905512,
+            "exact_match_rate": 0.48293963254593175,
+            "underprovisioned_samples": 108,
+            "overprovisioned_samples": 89,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.9,
+          "training_oof": {
+            "replica_mae": 0.7375328083989501,
+            "exact_match_rate": 0.42782152230971127,
+            "underprovisioned_samples": 109,
+            "overprovisioned_samples": 109,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 0.95,
+          "training_oof": {
+            "replica_mae": 0.7480314960629921,
+            "exact_match_rate": 0.4146981627296588,
+            "underprovisioned_samples": 107,
+            "overprovisioned_samples": 116,
+            "samples": 381
+          }
+        },
+        {
+          "model": "RandomForest",
+          "model_weight": 1.0,
+          "training_oof": {
+            "replica_mae": 0.800524934383202,
+            "exact_match_rate": 0.4094488188976378,
+            "underprovisioned_samples": 96,
+            "overprovisioned_samples": 129,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.05,
+          "training_oof": {
+            "replica_mae": 1.3753280839895012,
+            "exact_match_rate": 0.3438320209973753,
+            "underprovisioned_samples": 196,
+            "overprovisioned_samples": 54,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.1,
+          "training_oof": {
+            "replica_mae": 1.3674540682414698,
+            "exact_match_rate": 0.34908136482939633,
+            "underprovisioned_samples": 194,
+            "overprovisioned_samples": 54,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.15,
+          "training_oof": {
+            "replica_mae": 1.3779527559055118,
+            "exact_match_rate": 0.3228346456692913,
+            "underprovisioned_samples": 195,
+            "overprovisioned_samples": 63,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.2,
+          "training_oof": {
+            "replica_mae": 1.3018372703412073,
+            "exact_match_rate": 0.33858267716535434,
+            "underprovisioned_samples": 189,
+            "overprovisioned_samples": 63,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.25,
+          "training_oof": {
+            "replica_mae": 1.230971128608924,
+            "exact_match_rate": 0.34120734908136485,
+            "underprovisioned_samples": 188,
+            "overprovisioned_samples": 63,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.3,
+          "training_oof": {
+            "replica_mae": 1.125984251968504,
+            "exact_match_rate": 0.3464566929133858,
+            "underprovisioned_samples": 188,
+            "overprovisioned_samples": 61,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.35,
+          "training_oof": {
+            "replica_mae": 1.0603674540682415,
+            "exact_match_rate": 0.3858267716535433,
+            "underprovisioned_samples": 175,
+            "overprovisioned_samples": 59,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.4,
+          "training_oof": {
+            "replica_mae": 0.958005249343832,
+            "exact_match_rate": 0.42782152230971127,
+            "underprovisioned_samples": 161,
+            "overprovisioned_samples": 57,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.45,
+          "training_oof": {
+            "replica_mae": 0.847769028871391,
+            "exact_match_rate": 0.45931758530183725,
+            "underprovisioned_samples": 148,
+            "overprovisioned_samples": 58,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.5,
+          "training_oof": {
+            "replica_mae": 0.7900262467191601,
+            "exact_match_rate": 0.47506561679790027,
+            "underprovisioned_samples": 139,
+            "overprovisioned_samples": 61,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.55,
+          "training_oof": {
+            "replica_mae": 0.7637795275590551,
+            "exact_match_rate": 0.4540682414698163,
+            "underprovisioned_samples": 142,
+            "overprovisioned_samples": 66,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.6,
+          "training_oof": {
+            "replica_mae": 0.7060367454068242,
+            "exact_match_rate": 0.4645669291338583,
+            "underprovisioned_samples": 134,
+            "overprovisioned_samples": 70,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.65,
+          "training_oof": {
+            "replica_mae": 0.6955380577427821,
+            "exact_match_rate": 0.4671916010498688,
+            "underprovisioned_samples": 132,
+            "overprovisioned_samples": 71,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.7,
+          "training_oof": {
+            "replica_mae": 0.6902887139107612,
+            "exact_match_rate": 0.48293963254593175,
+            "underprovisioned_samples": 123,
+            "overprovisioned_samples": 74,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.75,
+          "training_oof": {
+            "replica_mae": 0.6640419947506562,
+            "exact_match_rate": 0.5118110236220472,
+            "underprovisioned_samples": 109,
+            "overprovisioned_samples": 77,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.8,
+          "training_oof": {
+            "replica_mae": 0.6167979002624672,
+            "exact_match_rate": 0.5459317585301837,
+            "underprovisioned_samples": 93,
+            "overprovisioned_samples": 80,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.85,
+          "training_oof": {
+            "replica_mae": 0.6246719160104987,
+            "exact_match_rate": 0.5065616797900262,
+            "underprovisioned_samples": 91,
+            "overprovisioned_samples": 97,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.9,
+          "training_oof": {
+            "replica_mae": 0.6535433070866141,
+            "exact_match_rate": 0.47244094488188976,
+            "underprovisioned_samples": 87,
+            "overprovisioned_samples": 114,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 0.95,
+          "training_oof": {
+            "replica_mae": 0.7191601049868767,
+            "exact_match_rate": 0.4199475065616798,
+            "underprovisioned_samples": 96,
+            "overprovisioned_samples": 125,
+            "samples": 381
+          }
+        },
+        {
+          "model": "ExtraTrees",
+          "model_weight": 1.0,
+          "training_oof": {
+            "replica_mae": 0.7637795275590551,
+            "exact_match_rate": 0.3779527559055118,
+            "underprovisioned_samples": 97,
+            "overprovisioned_samples": 140,
+            "samples": 381
+          }
+        }
+      ]
+    }
+  }
+}
