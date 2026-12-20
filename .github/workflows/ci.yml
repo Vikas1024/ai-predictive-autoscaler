@@ -1,0 +1,33 @@
+name: Predictive Autoscaler CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controller-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: controller/requirements.txt
+
+      - name: Install controller dependencies and pytest
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r controller/requirements.txt pytest
+
+      - name: Run predictive controller tests
+        run: python -m pytest -q tests/controller
