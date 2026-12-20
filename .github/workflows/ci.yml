@@ -30,4 +30,4 @@ jobs:
           pip install -r controller/requirements.txt pytest
 
       - name: Run predictive controller tests
-        run: python -m pytest -q tests/controller
+        run: python -m pytest -q tests/predictive_controller
